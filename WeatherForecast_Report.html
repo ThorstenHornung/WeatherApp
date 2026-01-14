@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☀️ Weather Forecast Analysis - Zahora</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.4;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .metadata {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .metadata strong {
+            color: #34495e;
+        }
+        hr {
+            border: none;
+            border-top: 2px solid #bdc3c7;
+            margin: 30px 0;
+        }
+        h2 {
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+            margin-top: 30px;
+            font-size: 1.3em;
+        }
+        .summary {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 1em;
+        }
+        .summary strong {
+            color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: right;
+            font-size: 0.9em;
+        }
+        td:first-child, td:nth-child(2), td:nth-child(3) {
+            text-align: left;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .highlight-row {
+            background-color: #ffff00 !important;
+            font-weight: bold;
+        }
+        .sun-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 1.1em;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .legend {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            border-left: 4px solid #3498db;
+        }
+        .notes {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        .footer {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 0.85em;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #bdc3c7;
+        }
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.8em;
+            }
+            th, td {
+                padding: 6px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>☀️ Weather Forecast Analysis</h1>
+
+    <div class="metadata">
+        <p>
+            <strong>📍 Location:</strong> Zahora | 
+            <strong>📅 Generated:</strong> 14 January 2026 at 16:29 CET | 
+            <strong>🌍 Cities:</strong> 34
+        </p>
+    </div>
+
+    <hr>
+
+    <h2>📍 Section 1: Zahora - 8-Day Detailed Forecast</h2>
+
+    <div class="summary">
+        <strong>Summary:</strong> Rank #20/34 | 
+        3-day sun avg: 2.4h/day | 
+        3-day temp avg: 14.3°C | 
+        8-day sun avg: 3.1h/day | 
+        8-day temp avg: 13.3°C
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sunshine Hours</th>
+                <th>Temp Max (°C)</th>
+                <th>Temp Min (°C)</th>
+                <th>Precipitation (mm)</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <tr>
+                <td>Wed 14.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Partly Sunny">
+                        ⛅ 2.9h
+                    </span>
+                </td>
+                <td>15.2</td>
+                <td>12.8</td>
+                <td>13.1</td>
+            </tr>
+
+            <tr>
+                <td>Thu 15.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Partly Sunny">
+                        ⛅ 3.7h
+                    </span>
+                </td>
+                <td>15.2</td>
+                <td>11.7</td>
+                <td>1.5</td>
+            </tr>
+
+            <tr>
+                <td>Fri 16.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Partly Sunny">
+                        ⛅ 3.5h
+                    </span>
+                </td>
+                <td>15.1</td>
+                <td>12.1</td>
+                <td>13.6</td>
+            </tr>
+
+            <tr>
+                <td>Sat 17.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Cloudy">
+                        ☁️ 0.0h
+                    </span>
+                </td>
+                <td>12.7</td>
+                <td>10.8</td>
+                <td>15.8</td>
+            </tr>
+
+            <tr>
+                <td>Sun 18.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Sunny">
+                        ☀️ 6.6h
+                    </span>
+                </td>
+                <td>11.4</td>
+                <td>8.5</td>
+                <td>0.5</td>
+            </tr>
+
+            <tr>
+                <td>Mon 19.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Cloudy">
+                        ☁️ 0.0h
+                    </span>
+                </td>
+                <td>11.4</td>
+                <td>8.9</td>
+                <td>0.3</td>
+            </tr>
+
+            <tr>
+                <td>Tue 20.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Partly Sunny">
+                        ⛅ 2.1h
+                    </span>
+                </td>
+                <td>12.4</td>
+                <td>8.7</td>
+                <td>0.1</td>
+            </tr>
+
+            <tr>
+                <td>Wed 21.01</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="Sunny">
+                        ☀️ 5.8h
+                    </span>
+                </td>
+                <td>13.0</td>
+                <td>10.2</td>
+                <td>1.5</td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    <h2>📊 Section 2: All Locations - Comparison</h2>
+
+    <p>Cities organized geographically by country. Weather icons show sunshine conditions:</p>
+
+    <div class="legend">
+        <span style="margin-right: 15px;"><span class="sun-indicator">☁️</span> Cloudy &lt;2h</span>
+        <span style="margin-right: 15px;"><span class="sun-indicator">⛅</span> Partly Sunny 2-5h</span>
+        <span style="margin-right: 15px;"><span class="sun-indicator">☀️</span> Sunny &gt;5h</span>
+        <span>| Plus 5-year historical January averages for comparison.</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>City</th>
+                <th>State</th>
+                <th>3d Sun</th>
+                <th>8d Sun</th>
+                <th>3d Temp</th>
+                <th>8d Temp</th>
+                <th>Hist Sun</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇩🇪 Germany
+                </td>
+            </tr>
+
+            <tr>
+                <td>21</td>
+                <td>München</td>
+                <td>Bavaria</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.0h
+                    </span>
+                </td>
+                <td>5.4</td>
+                <td>4.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.8h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇪🇸 Spain
+                </td>
+            </tr>
+
+            <tr>
+                <td>31</td>
+                <td>Algeciras</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.9h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.5h
+                    </span>
+                </td>
+                <td>13.1</td>
+                <td>12.7</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.6h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>25</td>
+                <td>Carboneras</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.4h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.6h
+                    </span>
+                </td>
+                <td>15.0</td>
+                <td>13.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.2h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>17</td>
+                <td>Cádiz</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.5h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.3h
+                    </span>
+                </td>
+                <td>14.1</td>
+                <td>13.2</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.8h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>14</td>
+                <td>Huelva</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.3h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.8h
+                    </span>
+                </td>
+                <td>13.2</td>
+                <td>13.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.2h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>16</td>
+                <td>Jerez de la Frontera</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.5h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.4h
+                    </span>
+                </td>
+                <td>13.4</td>
+                <td>12.8</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 0.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>19</td>
+                <td>Marbella</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.4h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.2h
+                    </span>
+                </td>
+                <td>15.1</td>
+                <td>14.0</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>21</td>
+                <td>Motril</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.0h
+                    </span>
+                </td>
+                <td>13.5</td>
+                <td>12.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.1h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>31</td>
+                <td>Tarifa</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.5h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.5h
+                    </span>
+                </td>
+                <td>13.7</td>
+                <td>13.2</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.5h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="highlight-row">
+                <td>20</td>
+                <td>Zahora</td>
+                <td>Andalusia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.4h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.1h
+                    </span>
+                </td>
+                <td>14.3</td>
+                <td>13.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.9h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>6</td>
+                <td>Arrecife</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.7h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.1h
+                    </span>
+                </td>
+                <td>18.1</td>
+                <td>18.1</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.1h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>10</td>
+                <td>Las Palmas</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.5h
+                    </span>
+                </td>
+                <td>17.0</td>
+                <td>17.4</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.8h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Los Cristianos</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.7h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.0h
+                    </span>
+                </td>
+                <td>18.7</td>
+                <td>19.0</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.2h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Puerto del Rosario</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.3h
+                    </span>
+                </td>
+                <td>18.4</td>
+                <td>18.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>San Sebastian de la Gomera</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 9.8h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.9h
+                    </span>
+                </td>
+                <td>18.6</td>
+                <td>18.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.1h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>Santa Cruz de la Palma</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.3h
+                    </span>
+                </td>
+                <td>17.0</td>
+                <td>17.8</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>7</td>
+                <td>Valverde</td>
+                <td>Canary Islands</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.0h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.8h
+                    </span>
+                </td>
+                <td>13.9</td>
+                <td>14.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.9h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>27</td>
+                <td>Cartagena</td>
+                <td>Region of Murcia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.2h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.2h
+                    </span>
+                </td>
+                <td>15.0</td>
+                <td>13.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>28</td>
+                <td>Águilas</td>
+                <td>Region of Murcia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.0h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.1h
+                    </span>
+                </td>
+                <td>15.3</td>
+                <td>14.0</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.3h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇫🇷 France
+                </td>
+            </tr>
+
+            <tr>
+                <td>26</td>
+                <td>Draguignan</td>
+                <td>Provence-Alpes-Côte d'Azur</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.8h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.4h
+                    </span>
+                </td>
+                <td>12.0</td>
+                <td>11.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.5h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇮🇹 Italy
+                </td>
+            </tr>
+
+            <tr>
+                <td>34</td>
+                <td>La Spezia</td>
+                <td>Liguria</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 0.0h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 0.5h
+                    </span>
+                </td>
+                <td>12.8</td>
+                <td>11.7</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.3h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>33</td>
+                <td>Olbia</td>
+                <td>Sardinia</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 0.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.1h
+                    </span>
+                </td>
+                <td>15.8</td>
+                <td>14.3</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.1h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>30</td>
+                <td>Cefalù</td>
+                <td>Sicily</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.4h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.7h
+                    </span>
+                </td>
+                <td>18.2</td>
+                <td>16.5</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.4h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇲🇦 Morocco
+                </td>
+            </tr>
+
+            <tr>
+                <td>23</td>
+                <td>Casablanca</td>
+                <td>Casablanca-Settat</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.9h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.9h
+                    </span>
+                </td>
+                <td>15.0</td>
+                <td>14.4</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.9h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>8</td>
+                <td>Essaouira</td>
+                <td>Marrakesh-Safi</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.0h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.8h
+                    </span>
+                </td>
+                <td>15.8</td>
+                <td>15.8</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.2h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>17</td>
+                <td>Marrakech</td>
+                <td>Marrakesh-Safi</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.5h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.3h
+                    </span>
+                </td>
+                <td>15.4</td>
+                <td>13.0</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>11</td>
+                <td>Safi</td>
+                <td>Marrakesh-Safi</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.2h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.4h
+                    </span>
+                </td>
+                <td>15.2</td>
+                <td>14.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.3h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>24</td>
+                <td>Rabat</td>
+                <td>Rabat-Salé-Kénitra</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.7h
+                    </span>
+                </td>
+                <td>14.4</td>
+                <td>13.9</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.0h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Agadir</td>
+                <td>Souss-Massa</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 8.3h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 7.0h
+                    </span>
+                </td>
+                <td>17.5</td>
+                <td>16.2</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 6.1h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>28</td>
+                <td>Tangier</td>
+                <td>Tanger-Tetouan-Al Hoceima</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.3h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.1h
+                    </span>
+                </td>
+                <td>14.0</td>
+                <td>13.4</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.8h
+                    </span>
+                </td>
+            </tr>
+
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    🇵🇹 Portugal
+                </td>
+            </tr>
+
+            <tr>
+                <td>13</td>
+                <td>Faro</td>
+                <td>Algarve</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.6h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.1h
+                    </span>
+                </td>
+                <td>13.8</td>
+                <td>13.5</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.9h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>8</td>
+                <td>Portimão</td>
+                <td>Algarve</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 2.0h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.8h
+                    </span>
+                </td>
+                <td>13.6</td>
+                <td>13.5</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.8h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>12</td>
+                <td>Sagres</td>
+                <td>Algarve</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.1h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 4.2h
+                    </span>
+                </td>
+                <td>14.2</td>
+                <td>13.8</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.5h
+                    </span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>15</td>
+                <td>Tavira</td>
+                <td>Algarve</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☁️ 1.8h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ⛅ 3.7h
+                    </span>
+                </td>
+                <td>13.2</td>
+                <td>13.2</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        ☀️ 5.7h
+                    </span>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    <div class="legend">
+        <strong>Legend:</strong> Yellow row = Zahora (your location) | 
+        3d = 3-day forecast average | 
+        8d = 8-day forecast average | 
+        Hist Sun = 5-year historical average for January
+    </div>
+
+    <h2>📝 Notes</h2>
+
+    <div class="notes">
+        <strong>Sunshine hours</strong> estimated from cloud coverage and day length.<br>
+        <strong>Historical data</strong> represents 5-year climate normals (2020-2024).<br>
+        <strong>Rankings</strong> based on 8-day forecast sunshine hours.<br>
+        <strong>Data sources:</strong> OpenWeatherMap API<br>
+        <strong>Auto-generated</strong> by Python script
+    </div>
+
+    <div class="footer">
+        Generated: 14 January 2026 at 16:29 CET | Automated Weather Report System
+    </div>
+</body>
+</html>

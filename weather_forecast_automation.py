@@ -11,13 +11,18 @@ import math
 import json
 import os
 import sys
+import argparse
+
+# Fix Windows console encoding for emojis
+if sys.platform == 'win32':
+    sys.stdout.reconfigure(encoding='utf-8')
 
 # ============================================================================
 # CONFIGURATION - Edit these values
 # ============================================================================
 
 # Your OpenWeatherMap API Key (get free at: https://openweathermap.org/api)
-OPENWEATHER_API_KEY = "YOUR_API_KEY_HERE"
+OPENWEATHER_API_KEY = "ba3c45f2c719759f9d4ed60f5d21964a"
 
 # Output filename
 OUTPUT_FILENAME = "WeatherForecast_Report.html"
@@ -35,6 +40,12 @@ GITHUB_REPO = "weather-reports"
 
 # Your location (will be highlighted in yellow)
 YOUR_LOCATION = "Zahora"
+
+# API usage tracking file
+API_USAGE_FILE = "api_usage.json"
+
+# Daily API call limit (free tier)
+API_CALL_LIMIT = 1000
 
 # ============================================================================
 # CITIES TO MONITOR
@@ -91,21 +102,176 @@ HISTORICAL_SUNSHINE = {
 }
 
 # ============================================================================
+# API USAGE TRACKING
+# ============================================================================
+
+def load_api_usage():
+    """Load API usage tracking data"""
+    try:
+        if os.path.exists(API_USAGE_FILE):
+            with open(API_USAGE_FILE, 'r') as f:
+                data = json.load(f)
+                # Check if date has changed
+                today = datetime.now().strftime('%Y-%m-%d')
+                if data.get('date') != today:
+                    # Reset counter for new day
+                    return {'date': today, 'calls': 0}
+                return data
+    except:
+        pass
+    # Default if file doesn't exist or error
+    return {'date': datetime.now().strftime('%Y-%m-%d'), 'calls': 0}
+
+def save_api_usage(usage_data):
+    """Save API usage tracking data"""
+    try:
+        with open(API_USAGE_FILE, 'w') as f:
+            json.dump(usage_data, f, indent=2)
+    except Exception as e:
+        print(f"⚠️  Warning: Could not save API usage data: {e}")
+
+def check_api_limit(usage_data, calls_needed, force=False):
+    """Check if we would exceed API limit"""
+    calls_after = usage_data['calls'] + calls_needed
+    if calls_after > API_CALL_LIMIT and not force:
+        return False, usage_data['calls'], calls_needed
+    return True, usage_data['calls'], calls_needed
+
+def increment_api_calls(usage_data, count=1):
+    """Increment API call counter"""
+    usage_data['calls'] += count
+    save_api_usage(usage_data)
+    return usage_data
+
+# ============================================================================
+# HISTORICAL DATA FETCHING
+# ============================================================================
+
+def fetch_historical_sunshine(lat, lon, city, usage_data, force=False):
+    """
+    Fetch 3-day historical sunshine average for 5 years
+    Returns (average_sunshine, api_calls_made)
+    """
+    # Calculate 3 days from today for the past 5 years (2021-2025)
+    today = datetime.now()
+    years = [2021, 2022, 2023, 2024, 2025]
+    
+    sun_hours_total = 0
+    days_collected = 0
+    api_calls_made = 0
+    
+    for year in years:
+        for day_offset in range(3):  # 3 days
+            # Check API limit before each call
+            can_proceed, current, needed = check_api_limit(usage_data, 1, force)
+            if not can_proceed:
+                print(f"\n⚠️  API limit would be exceeded ({current} + 1 > {API_CALL_LIMIT})")
+                print(f"   Stopping historical data fetch for {city}")
+                return None, api_calls_made
+            
+            try:
+                target_date = today.replace(year=year) + timedelta(days=day_offset)
+                date_str = target_date.strftime('%Y-%m-%d')
+                
+                hist_url = "https://api.openweathermap.org/data/3.0/onecall/day_summary"
+                params = {
+                    'lat': lat,
+                    'lon': lon,
+                    'date': date_str,
+                    'appid': OPENWEATHER_API_KEY,
+                    'units': 'metric'
+                }
+                
+                response = requests.get(hist_url, params=params, timeout=10)
+                response.raise_for_status()
+                hist_data = response.json()
+                
+                api_calls_made += 1
+                usage_data = increment_api_calls(usage_data, 1)
+                
+                if 'cloud_cover' in hist_data and 'afternoon' in hist_data['cloud_cover']:
+                    clouds = hist_data['cloud_cover']['afternoon']
+                    
+                    # Estimate day length based on month
+                    month = target_date.month
+                    if month in [12, 1, 2]:
+                        day_length_hours = 10  # Winter
+                    elif month in [6, 7, 8]:
+                        day_length_hours = 14  # Summer
+                    else:
+                        day_length_hours = 12  # Spring/Fall
+                    
+                    sun_hours = day_length_hours * (1 - clouds / 100)
+                    sun_hours_total += sun_hours
+                    days_collected += 1
+                
+                time.sleep(0.05)  # Shorter delay since we're making more calls
+                
+            except Exception as e:
+                continue
+    
+    if days_collected >= 10:  # Need at least 10 of 15 days
+        avg_sunshine = sun_hours_total / days_collected
+        return round(avg_sunshine, 1), api_calls_made
+    else:
+        return None, api_calls_made
+
+# ============================================================================
 # WEATHER DATA FETCHING
 # ============================================================================
 
-def fetch_weather_data():
+def fetch_weather_data(force=False):
     """Fetch weather forecast data for all cities"""
     print("\n" + "="*70)
     print("🌤️  AUTOMATED WEATHER FORECAST REPORT GENERATOR")
     print("="*70)
     print(f"\n📅 Running at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"🌍 Fetching data for {len(CITIES)} cities...\n")
+    
+    # Load API usage tracking
+    usage_data = load_api_usage()
+    print(f"📊 API calls today: {usage_data['calls']}/{API_CALL_LIMIT}")
+    
+    # Load city data from Excel
+    try:
+        import pandas as pd
+        df_cities = pd.read_excel('cities.xlsx', engine='openpyxl')
+        # Build city list from Excel
+        cities_to_fetch = list(zip(df_cities['City'], df_cities['Country'], df_cities['State']))
+        use_excel = True
+        print(f"🌍 Loaded {len(df_cities)} cities from cities.xlsx")
+        
+        # Estimate total API calls needed
+        # Per city: 1 geocoding + 1 forecast + 15 historical = 17 calls
+        # (Actually geocoding is cached so usually just 16)
+        total_calls_needed = len(df_cities) * 16
+        print(f"📈 Estimated API calls needed: ~{total_calls_needed} (forecast + historical)")
+        
+        # Check if we would exceed limit
+        can_proceed, current, needed = check_api_limit(usage_data, total_calls_needed, force)
+        if not can_proceed:
+            print(f"\n⚠️  WARNING: Would exceed daily API limit!")
+            print(f"   Current: {current} calls")
+            print(f"   Needed: ~{needed} calls")
+            print(f"   Limit: {API_CALL_LIMIT} calls/day")
+            print(f"\n💡 Use --force flag to override this limit")
+            print(f"   Example: py {os.path.basename(__file__)} --force")
+            sys.exit(1)
+        
+        if force and usage_data['calls'] + total_calls_needed > API_CALL_LIMIT:
+            print(f"\n⚠️  FORCE MODE: Proceeding despite API limit ({current} + ~{needed} > {API_CALL_LIMIT})")
+        
+        print()
+        
+    except Exception as e:
+        print(f"⚠️ Warning: Could not load cities.xlsx: {e}")
+        print(f"🌍 Fetching data for {len(CITIES)} cities (no State data)...\n")
+        cities_to_fetch = [(city, country, '') for city, country in CITIES]
+        use_excel = False
 
     results = []
     your_location_daily = None
 
-    for idx, (city, country) in enumerate(CITIES, 1):
+    for idx, (city, country, state) in enumerate(cities_to_fetch, 1):
         try:
             # Get coordinates
             geo_url = f"http://api.openweathermap.org/geo/1.0/direct"
@@ -115,7 +281,7 @@ def fetch_weather_data():
             geo_data = response.json()
 
             if not geo_data:
-                print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✗ Not found")
+                print(f"[{idx:2d}/{len(cities_to_fetch)}] {city:25s} ✗ Not found")
                 continue
 
             lat, lon = geo_data[0]['lat'], geo_data[0]['lon']
@@ -172,15 +338,25 @@ def fetch_weather_data():
             avg_8_days_sun = round(sum(daily_sun_hours[:8]) / 8, 1)
             avg_temp_3_days = round(sum(daily_temps_max[1:4]) / 3, 1)
             avg_temp_8_days = round(sum(daily_temps_max[:8]) / 8, 1)
+            
+            # Fetch 3-day/5-year historical sunshine average
+            hist_sunshine, hist_calls = fetch_historical_sunshine(lat, lon, city, usage_data, force)
+            if hist_sunshine is None:
+                # Use fallback value if historical fetch failed
+                hist_sunshine = HISTORICAL_SUNSHINE.get(city, 0.0)
+                print(f"[{idx:2d}/{len(cities_to_fetch)}] {city:25s} ✓ (forecast only, hist failed)")
+            else:
+                print(f"[{idx:2d}/{len(cities_to_fetch)}] {city:25s} ✓ (+{hist_calls} hist calls)")
 
             result = {
                 'City': city,
                 'Country': country,
+                'State': state,
                 'Avg Sun Hours/Day (3 days)': avg_3_days_sun,
                 'Avg Sun Hours/Day (8 days)': avg_8_days_sun,
                 'Avg Temp next 3 days (°C)': avg_temp_3_days,
                 'Avg Temp 8 days (°C)': avg_temp_8_days,
-                'Hist Avg Sun Hours (Jan)': HISTORICAL_SUNSHINE.get(city, 0.0),
+                'Hist Avg Sun Hours (3d/5y)': hist_sunshine,
             }
 
             # Save detailed daily data for your location
@@ -199,12 +375,18 @@ def fetch_weather_data():
                     })
 
             results.append(result)
-            print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✓")
+            
+            # Increment API call counter for the forecast call
+            usage_data = increment_api_calls(usage_data, 1)
 
         except Exception as e:
-            print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✗ Error: {str(e)[:40]}")
+            print(f"[{idx:2d}/{len(cities_to_fetch)}] {city:25s} ✗ Error: {str(e)[:40]}")
+    
+    # Save final API usage count
+    save_api_usage(usage_data)
 
-    print(f"\n✅ Fetched data for {len(results)}/{len(CITIES)} cities")
+    print(f"\n✅ Fetched data for {len(results)}/{len(cities_to_fetch)} cities")
+    print(f"📊 Total API calls made: {usage_data['calls']}/1000")
     return results, your_location_daily
 
 # ============================================================================
@@ -225,8 +407,8 @@ def generate_html(df, your_location_daily):
     print("\n📄 Generating HTML report...")
 
     df['Rank'] = df['Avg Sun Hours/Day (8 days)'].rank(ascending=False, method='min').astype(int)
-    df = df[['Rank', 'City', 'Country', 'Avg Sun Hours/Day (3 days)', 'Avg Sun Hours/Day (8 days)',
-             'Avg Temp next 3 days (°C)', 'Avg Temp 8 days (°C)', 'Hist Avg Sun Hours (Jan)']]
+    df = df[['Rank', 'City', 'Country', 'State', 'Avg Sun Hours/Day (3 days)', 'Avg Sun Hours/Day (8 days)',
+             'Avg Temp next 3 days (°C)', 'Avg Temp 8 days (°C)', 'Hist Avg Sun Hours (3d/5y)']]
 
     your_data = df[df['City'] == YOUR_LOCATION].iloc[0] if len(df[df['City'] == YOUR_LOCATION]) > 0 else None
     now_str = datetime.now().strftime('%d %B %Y at %H:%M CET')
@@ -430,7 +612,7 @@ def generate_html(df, your_location_daily):
     html += """
     <h2>📊 Section 2: All Locations - Comparison</h2>
 
-    <p>Cities organized geographically. Weather icons show sunshine conditions:</p>
+    <p>Cities organized geographically by country. Weather icons show sunshine conditions:</p>
 
     <div class="legend">
         <span style="margin-right: 15px;"><span class="sun-indicator">☁️</span> Cloudy &lt;2h</span>
@@ -444,30 +626,53 @@ def generate_html(df, your_location_daily):
             <tr>
                 <th>Rank</th>
                 <th>City</th>
-                <th>Country</th>
+                <th>State</th>
                 <th>3d Sun</th>
                 <th>8d Sun</th>
                 <th>3d Temp</th>
                 <th>8d Temp</th>
-                <th>Hist Sun</th>
+                <th>Hist 3d</th>
             </tr>
         </thead>
         <tbody>
 """
 
+    # Group by country and add country header rows
+    current_country = None
     for _, row in df.iterrows():
+        # Add country header row when country changes
+        if row['Country'] != current_country:
+            current_country = row['Country']
+            # Get full country name
+            country_names = {
+                'ES': '🇪🇸 Spain',
+                'PT': '🇵🇹 Portugal',
+                'MA': '🇲🇦 Morocco',
+                'FR': '🇫🇷 France',
+                'IT': '🇮🇹 Italy',
+                'DE': '🇩🇪 Germany'
+            }
+            country_display = country_names.get(current_country, current_country)
+            html += f"""
+            <tr class="country-header">
+                <td colspan="8" style="background-color: #e8f4f8; font-weight: bold; text-align: left; padding: 8px;">
+                    {country_display}
+                </td>
+            </tr>
+"""
+        
         is_highlight = (row['City'] == YOUR_LOCATION)
         row_class = ' class="highlight-row"' if is_highlight else ''
 
         icon_3d, _ = get_weather_icon(row['Avg Sun Hours/Day (3 days)'])
         icon_8d, _ = get_weather_icon(row['Avg Sun Hours/Day (8 days)'])
-        icon_hist, _ = get_weather_icon(row['Hist Avg Sun Hours (Jan)'])
+        icon_hist, _ = get_weather_icon(row['Hist Avg Sun Hours (3d/5y)'])
 
         html += f"""
             <tr{row_class}>
                 <td>{int(row['Rank'])}</td>
                 <td>{row['City']}</td>
-                <td>{row['Country']}</td>
+                <td>{row['State']}</td>
                 <td style="text-align: center;">
                     <span class="sun-indicator">
                         {icon_3d} {row['Avg Sun Hours/Day (3 days)']:.1f}h
@@ -482,7 +687,7 @@ def generate_html(df, your_location_daily):
                 <td>{row['Avg Temp 8 days (°C)']:.1f}</td>
                 <td style="text-align: center;">
                     <span class="sun-indicator">
-                        {icon_hist} {row['Hist Avg Sun Hours (Jan)']:.1f}h
+                        {icon_hist} {row['Hist Avg Sun Hours (3d/5y)']:.1f}h
                     </span>
                 </td>
             </tr>
@@ -496,7 +701,7 @@ def generate_html(df, your_location_daily):
         <strong>Legend:</strong> Yellow row = {YOUR_LOCATION} (your location) | 
         3d = 3-day forecast average | 
         8d = 8-day forecast average | 
-        Hist Sun = 5-year historical average for January
+        Hist 3d = 3-day/5-year historical average (2021-2025)
     </div>
 
     <h2>📝 Notes</h2>
@@ -639,6 +844,12 @@ def upload_to_github_repo(filename):
 
 def main():
     """Main execution function"""
+    
+    # Parse command line arguments
+    parser = argparse.ArgumentParser(description='Weather Forecast Automation')
+    parser.add_argument('--force', action='store_true', 
+                       help='Force execution even if daily API call limit (1000) is reached')
+    args = parser.parse_args()
 
     # Validate API key
     if OPENWEATHER_API_KEY == "YOUR_API_KEY_HERE":
@@ -647,8 +858,8 @@ def main():
         print("   Edit the script and replace YOUR_API_KEY_HERE\n")
         sys.exit(1)
 
-    # Fetch weather data
-    results, your_location_daily = fetch_weather_data()
+    # Fetch weather data (with force flag)
+    results, your_location_daily = fetch_weather_data(force=args.force)
 
     if not results:
         print("\n❌ No data fetched. Exiting.")
@@ -656,6 +867,16 @@ def main():
 
     # Create DataFrame
     df = pd.DataFrame(results)
+    
+    # First, rank by 8-day sunshine hours (best to worst)
+    df = df.sort_values(by='Avg Sun Hours/Day (8 days)', ascending=False)
+    df['Rank'] = range(1, len(df) + 1)
+    
+    # Then sort by Country, State, City for better grouping in table
+    df = df.sort_values(by=['Country', 'State', 'City'], ascending=[True, True, True])
+    
+    # Reset index after sorting
+    df = df.reset_index(drop=True)
 
     # Generate HTML
     html_content = generate_html(df, your_location_daily)
