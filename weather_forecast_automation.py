@@ -1,0 +1,687 @@
+#!/usr/bin/env python3
+"""
+Automated Weather Forecast Report Generator
+Fetches weather data, generates HTML report, and uploads to cloud storage
+"""
+
+import requests
+import pandas as pd
+from datetime import datetime, timedelta
+import math
+import json
+import os
+import sys
+
+# ============================================================================
+# CONFIGURATION - Edit these values
+# ============================================================================
+
+# Your OpenWeatherMap API Key (get free at: https://openweathermap.org/api)
+OPENWEATHER_API_KEY = "YOUR_API_KEY_HERE"
+
+# Output filename
+OUTPUT_FILENAME = "WeatherForecast_Report.html"
+
+# Upload destinations (set to True to enable)
+UPLOAD_TO_GDRIVE = False
+UPLOAD_TO_GITHUB = False
+
+# Google Drive settings (if enabled)
+GDRIVE_FOLDER_ID = None  # Optional: specific folder ID
+
+# GitHub settings (if enabled)
+GITHUB_TOKEN = "YOUR_GITHUB_TOKEN_HERE"
+GITHUB_REPO = "weather-reports"
+
+# Your location (will be highlighted in yellow)
+YOUR_LOCATION = "Zahora"
+
+# ============================================================================
+# CITIES TO MONITOR
+# ============================================================================
+
+CITIES = [
+    ('Huelva', 'ES'),
+    ('Cádiz', 'ES'),
+    ('Zahora', 'ES'),
+    ('Tarifa', 'ES'),
+    ('Algeciras', 'ES'),
+    ('Marbella', 'ES'),
+    ('Motril', 'ES'),
+    ('Águilas', 'ES'),
+    ('Carboneras', 'ES'),
+    ('Cartagena', 'ES'),
+    ('Sagres', 'PT'),
+    ('Portimão', 'PT'),
+    ('Tavira', 'PT'),
+    ('Faro', 'PT'),
+    ('Tangier', 'MA'),
+    ('Casablanca', 'MA'),
+    ('Rabat', 'MA'),
+    ('Essaouira', 'MA'),
+    ('Safi', 'MA'),
+    ('Agadir', 'MA'),
+    ('Marrakech', 'MA'),
+    ('Las Palmas', 'ES'),
+    ('Los Cristianos', 'ES'),
+    ('San Sebastian de la Gomera', 'ES'),
+    ('Valverde', 'ES'),
+    ('Santa Cruz de la Palma', 'ES'),
+    ('Arrecife', 'ES'),
+    ('Puerto del Rosario', 'ES'),
+    ('Draguignan', 'FR'),
+    ('La Spezia', 'IT'),
+    ('Olbia', 'IT'),
+    ('Cefalù', 'IT'),
+    ('München', 'DE'),
+]
+
+# Historical sunshine data (5-year climate normals for January)
+HISTORICAL_SUNSHINE = {
+    'Huelva': 5.2, 'Cádiz': 4.8, 'Zahora': 4.9, 'Tarifa': 4.5,
+    'Algeciras': 4.6, 'Marbella': 5.0, 'Motril': 5.1, 'Águilas': 5.3,
+    'Carboneras': 5.2, 'Cartagena': 5.0, 'Sagres': 5.5, 'Portimão': 5.8,
+    'Tavira': 5.7, 'Faro': 5.9, 'Tangier': 4.8, 'Casablanca': 4.9,
+    'Rabat': 5.0, 'Essaouira': 5.2, 'Safi': 5.3, 'Agadir': 6.1,
+    'Marrakech': 6.0, 'Las Palmas': 6.8, 'Los Cristianos': 7.2,
+    'San Sebastian de la Gomera': 7.1, 'Valverde': 6.9,
+    'Santa Cruz de la Palma': 7.0, 'Arrecife': 7.1,
+    'Puerto del Rosario': 7.0, 'Draguignan': 2.5, 'La Spezia': 2.3,
+    'Olbia': 3.1, 'Cefalù': 3.4, 'München': 1.8,
+}
+
+# ============================================================================
+# WEATHER DATA FETCHING
+# ============================================================================
+
+def fetch_weather_data():
+    """Fetch weather forecast data for all cities"""
+    print("\n" + "="*70)
+    print("🌤️  AUTOMATED WEATHER FORECAST REPORT GENERATOR")
+    print("="*70)
+    print(f"\n📅 Running at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"🌍 Fetching data for {len(CITIES)} cities...\n")
+
+    results = []
+    your_location_daily = None
+
+    for idx, (city, country) in enumerate(CITIES, 1):
+        try:
+            # Get coordinates
+            geo_url = f"http://api.openweathermap.org/geo/1.0/direct"
+            params = {'q': f"{city},{country}", 'limit': 1, 'appid': OPENWEATHER_API_KEY}
+            response = requests.get(geo_url, params=params, timeout=10)
+            response.raise_for_status()
+            geo_data = response.json()
+
+            if not geo_data:
+                print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✗ Not found")
+                continue
+
+            lat, lon = geo_data[0]['lat'], geo_data[0]['lon']
+
+            # Get forecast
+            forecast_url = "https://api.openweathermap.org/data/3.0/onecall"
+            params = {
+                'lat': lat, 'lon': lon, 
+                'exclude': 'current,minutely,hourly,alerts',
+                'appid': OPENWEATHER_API_KEY,
+                'units': 'metric'
+            }
+            response = requests.get(forecast_url, params=params, timeout=10)
+            response.raise_for_status()
+            forecast_data = response.json()
+
+            daily_forecasts = forecast_data.get('daily', [])[:8]
+
+            daily_sun_hours = []
+            daily_temps_max = []
+            daily_temps_min = []
+            daily_precip = []
+
+            for day in daily_forecasts:
+                clouds = day.get('clouds', 50)
+                sunrise = day.get('sunrise', 0)
+                sunset = day.get('sunset', 0)
+
+                if sunrise and sunset:
+                    day_length_hours = (sunset - sunrise) / 3600
+                else:
+                    day_length_hours = 12
+
+                sun_hours = day_length_hours * (1 - clouds / 100)
+                daily_sun_hours.append(round(sun_hours, 2))
+
+                temp_data = day.get('temp', {})
+                temp_max = temp_data.get('max', 0) if isinstance(temp_data, dict) else temp_data
+                temp_min = temp_data.get('min', 0) if isinstance(temp_data, dict) else temp_data
+                precip = day.get('rain', 0)
+
+                daily_temps_max.append(round(temp_max, 1))
+                daily_temps_min.append(round(temp_min, 1))
+                daily_precip.append(round(precip, 1))
+
+            # Ensure 8 days
+            while len(daily_sun_hours) < 8:
+                daily_sun_hours.append(0.0)
+                daily_temps_max.append(0.0)
+                daily_temps_min.append(0.0)
+                daily_precip.append(0.0)
+
+            avg_3_days_sun = round(sum(daily_sun_hours[1:4]) / 3, 1)
+            avg_8_days_sun = round(sum(daily_sun_hours[:8]) / 8, 1)
+            avg_temp_3_days = round(sum(daily_temps_max[1:4]) / 3, 1)
+            avg_temp_8_days = round(sum(daily_temps_max[:8]) / 8, 1)
+
+            result = {
+                'City': city,
+                'Country': country,
+                'Avg Sun Hours/Day (3 days)': avg_3_days_sun,
+                'Avg Sun Hours/Day (8 days)': avg_8_days_sun,
+                'Avg Temp next 3 days (°C)': avg_temp_3_days,
+                'Avg Temp 8 days (°C)': avg_temp_8_days,
+                'Hist Avg Sun Hours (Jan)': HISTORICAL_SUNSHINE.get(city, 0.0),
+            }
+
+            # Save detailed daily data for your location
+            if city == YOUR_LOCATION:
+                today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                your_location_daily = []
+                for i in range(8):
+                    date = today + timedelta(days=i)
+                    date_str = date.strftime('%a %d.%m')
+                    your_location_daily.append({
+                        'Date': date_str,
+                        'Sun Hours': daily_sun_hours[i],
+                        'Temp Max': daily_temps_max[i],
+                        'Temp Min': daily_temps_min[i],
+                        'Precip': daily_precip[i],
+                    })
+
+            results.append(result)
+            print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✓")
+
+        except Exception as e:
+            print(f"[{idx:2d}/{len(CITIES)}] {city:25s} ✗ Error: {str(e)[:40]}")
+
+    print(f"\n✅ Fetched data for {len(results)}/{len(CITIES)} cities")
+    return results, your_location_daily
+
+# ============================================================================
+# HTML GENERATION
+# ============================================================================
+
+def get_weather_icon(hours):
+    """Get weather icon based on sunshine hours"""
+    if hours < 2:
+        return ('☁️', 'Cloudy')
+    elif hours < 5:
+        return ('⛅', 'Partly Sunny')
+    else:
+        return ('☀️', 'Sunny')
+
+def generate_html(df, your_location_daily):
+    """Generate HTML report"""
+    print("\n📄 Generating HTML report...")
+
+    df['Rank'] = df['Avg Sun Hours/Day (8 days)'].rank(ascending=False, method='min').astype(int)
+    df = df[['Rank', 'City', 'Country', 'Avg Sun Hours/Day (3 days)', 'Avg Sun Hours/Day (8 days)',
+             'Avg Temp next 3 days (°C)', 'Avg Temp 8 days (°C)', 'Hist Avg Sun Hours (Jan)']]
+
+    your_data = df[df['City'] == YOUR_LOCATION].iloc[0] if len(df[df['City'] == YOUR_LOCATION]) > 0 else None
+    now_str = datetime.now().strftime('%d %B %Y at %H:%M CET')
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☀️ Weather Forecast Analysis - {YOUR_LOCATION}</title>
+    <style>
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.4;
+        }}
+        h1 {{
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }}
+        .metadata {{
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }}
+        .metadata strong {{
+            color: #34495e;
+        }}
+        hr {{
+            border: none;
+            border-top: 2px solid #bdc3c7;
+            margin: 30px 0;
+        }}
+        h2 {{
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+            margin-top: 30px;
+            font-size: 1.3em;
+        }}
+        .summary {{
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 1em;
+        }}
+        .summary strong {{
+            color: #2980b9;
+        }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }}
+        th {{
+            background-color: #3498db;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }}
+        td {{
+            padding: 10px 8px;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: right;
+            font-size: 0.9em;
+        }}
+        td:first-child, td:nth-child(2), td:nth-child(3) {{
+            text-align: left;
+        }}
+        tr:hover {{
+            background-color: #f8f9fa;
+        }}
+        .highlight-row {{
+            background-color: #ffff00 !important;
+            font-weight: bold;
+        }}
+        .sun-indicator {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 1.1em;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }}
+        .legend {{
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            border-left: 4px solid #3498db;
+        }}
+        .notes {{
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }}
+        .footer {{
+            text-align: center;
+            color: #95a5a6;
+            font-size: 0.85em;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #bdc3c7;
+        }}
+        @media (max-width: 768px) {{
+            table {{
+                font-size: 0.8em;
+            }}
+            th, td {{
+                padding: 6px 4px;
+            }}
+        }}
+    </style>
+</head>
+<body>
+    <h1>☀️ Weather Forecast Analysis</h1>
+
+    <div class="metadata">
+        <p>
+            <strong>📍 Location:</strong> {YOUR_LOCATION} | 
+            <strong>📅 Generated:</strong> {now_str} | 
+            <strong>🌍 Cities:</strong> {len(df)}
+        </p>
+    </div>
+
+    <hr>
+"""
+
+    # Section 1: Your location detailed forecast
+    if your_data is not None and your_location_daily:
+        html += f"""
+    <h2>📍 Section 1: {YOUR_LOCATION} - 8-Day Detailed Forecast</h2>
+
+    <div class="summary">
+        <strong>Summary:</strong> Rank #{int(your_data['Rank'])}/{len(df)} | 
+        3-day sun avg: {your_data['Avg Sun Hours/Day (3 days)']:.1f}h/day | 
+        3-day temp avg: {your_data['Avg Temp next 3 days (°C)']:.1f}°C | 
+        8-day sun avg: {your_data['Avg Sun Hours/Day (8 days)']:.1f}h/day | 
+        8-day temp avg: {your_data['Avg Temp 8 days (°C)']:.1f}°C
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sunshine Hours</th>
+                <th>Temp Max (°C)</th>
+                <th>Temp Min (°C)</th>
+                <th>Precipitation (mm)</th>
+            </tr>
+        </thead>
+        <tbody>
+"""
+
+        for day_data in your_location_daily:
+            icon, label = get_weather_icon(day_data['Sun Hours'])
+            html += f"""
+            <tr>
+                <td>{day_data['Date']}</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator" title="{label}">
+                        {icon} {day_data['Sun Hours']:.1f}h
+                    </span>
+                </td>
+                <td>{day_data['Temp Max']:.1f}</td>
+                <td>{day_data['Temp Min']:.1f}</td>
+                <td>{day_data['Precip']:.1f}</td>
+            </tr>
+"""
+
+        html += """
+        </tbody>
+    </table>
+"""
+
+    # Section 2: All locations comparison
+    html += """
+    <h2>📊 Section 2: All Locations - Comparison</h2>
+
+    <p>Cities organized geographically. Weather icons show sunshine conditions:</p>
+
+    <div class="legend">
+        <span style="margin-right: 15px;"><span class="sun-indicator">☁️</span> Cloudy &lt;2h</span>
+        <span style="margin-right: 15px;"><span class="sun-indicator">⛅</span> Partly Sunny 2-5h</span>
+        <span style="margin-right: 15px;"><span class="sun-indicator">☀️</span> Sunny &gt;5h</span>
+        <span>| Plus 5-year historical January averages for comparison.</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>3d Sun</th>
+                <th>8d Sun</th>
+                <th>3d Temp</th>
+                <th>8d Temp</th>
+                <th>Hist Sun</th>
+            </tr>
+        </thead>
+        <tbody>
+"""
+
+    for _, row in df.iterrows():
+        is_highlight = (row['City'] == YOUR_LOCATION)
+        row_class = ' class="highlight-row"' if is_highlight else ''
+
+        icon_3d, _ = get_weather_icon(row['Avg Sun Hours/Day (3 days)'])
+        icon_8d, _ = get_weather_icon(row['Avg Sun Hours/Day (8 days)'])
+        icon_hist, _ = get_weather_icon(row['Hist Avg Sun Hours (Jan)'])
+
+        html += f"""
+            <tr{row_class}>
+                <td>{int(row['Rank'])}</td>
+                <td>{row['City']}</td>
+                <td>{row['Country']}</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        {icon_3d} {row['Avg Sun Hours/Day (3 days)']:.1f}h
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        {icon_8d} {row['Avg Sun Hours/Day (8 days)']:.1f}h
+                    </span>
+                </td>
+                <td>{row['Avg Temp next 3 days (°C)']:.1f}</td>
+                <td>{row['Avg Temp 8 days (°C)']:.1f}</td>
+                <td style="text-align: center;">
+                    <span class="sun-indicator">
+                        {icon_hist} {row['Hist Avg Sun Hours (Jan)']:.1f}h
+                    </span>
+                </td>
+            </tr>
+"""
+
+    html += f"""
+        </tbody>
+    </table>
+
+    <div class="legend">
+        <strong>Legend:</strong> Yellow row = {YOUR_LOCATION} (your location) | 
+        3d = 3-day forecast average | 
+        8d = 8-day forecast average | 
+        Hist Sun = 5-year historical average for January
+    </div>
+
+    <h2>📝 Notes</h2>
+
+    <div class="notes">
+        <strong>Sunshine hours</strong> estimated from cloud coverage and day length.<br>
+        <strong>Historical data</strong> represents 5-year climate normals (2020-2024).<br>
+        <strong>Rankings</strong> based on 8-day forecast sunshine hours.<br>
+        <strong>Data sources:</strong> OpenWeatherMap API<br>
+        <strong>Auto-generated</strong> by Python script
+    </div>
+
+    <div class="footer">
+        Generated: {now_str} | Automated Weather Report System
+    </div>
+</body>
+</html>
+"""
+
+    return html
+
+# ============================================================================
+# CLOUD UPLOAD FUNCTIONS
+# ============================================================================
+
+def upload_to_google_drive(filename):
+    """Upload file to Google Drive"""
+    try:
+        from google.oauth2.credentials import Credentials
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        from googleapiclient.http import MediaFileUpload
+        import pickle
+
+        print("\n📤 Uploading to Google Drive...")
+
+        SCOPES = ['https://www.googleapis.com/auth/drive.file']
+        creds = None
+
+        if os.path.exists('token.pickle'):
+            with open('token.pickle', 'rb') as token:
+                creds = pickle.load(token)
+
+        if not creds or not creds.valid:
+            if creds and creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+            else:
+                flow = InstalledAppFlow.from_client_secrets_file(
+                    'credentials.json', SCOPES)
+                creds = flow.run_local_server(port=0)
+
+            with open('token.pickle', 'wb') as token:
+                pickle.dump(creds, token)
+
+        service = build('drive', 'v3', credentials=creds)
+
+        file_metadata = {'name': filename}
+        if GDRIVE_FOLDER_ID:
+            file_metadata['parents'] = [GDRIVE_FOLDER_ID]
+
+        media = MediaFileUpload(filename, mimetype='text/html')
+        file = service.files().create(
+            body=file_metadata,
+            media_body=media,
+            fields='id, webViewLink'
+        ).execute()
+
+        print(f"✅ Uploaded to Google Drive!")
+        print(f"🔗 Link: {file.get('webViewLink')}")
+        return True
+
+    except ImportError:
+        print("❌ Google Drive upload requires: pip install google-auth google-auth-oauthlib google-auth-httplib2 google-api-python-client")
+        return False
+    except Exception as e:
+        print(f"❌ Google Drive upload failed: {str(e)}")
+        return False
+
+def upload_to_github_repo(filename):
+    """Upload file to GitHub repository"""
+    try:
+        from github import Github
+
+        print("\n📤 Uploading to GitHub...")
+
+        g = Github(GITHUB_TOKEN)
+        user = g.get_user()
+
+        try:
+            repo = user.get_repo(GITHUB_REPO)
+        except:
+            repo = user.create_repo(
+                GITHUB_REPO,
+                description="Automated weather forecast reports",
+                private=False
+            )
+            print(f"✅ Created new repository: {GITHUB_REPO}")
+
+        with open(filename, 'r', encoding='utf-8') as f:
+            content = f.read()
+
+        file_path = f"reports/{filename}"
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M')
+
+        try:
+            contents = repo.get_contents(file_path)
+            repo.update_file(
+                file_path,
+                f"Update weather report - {timestamp}",
+                content,
+                contents.sha
+            )
+            print(f"✅ Updated {filename} on GitHub")
+        except:
+            repo.create_file(
+                file_path,
+                f"Add weather report - {timestamp}",
+                content
+            )
+            print(f"✅ Uploaded {filename} to GitHub")
+
+        raw_url = f"https://raw.githubusercontent.com/{user.login}/{GITHUB_REPO}/main/{file_path}"
+        web_url = f"https://github.com/{user.login}/{GITHUB_REPO}/blob/main/{file_path}"
+
+        print(f"🔗 Raw URL: {raw_url}")
+        print(f"🔗 Web URL: {web_url}")
+        return True
+
+    except ImportError:
+        print("❌ GitHub upload requires: pip install PyGithub")
+        return False
+    except Exception as e:
+        print(f"❌ GitHub upload failed: {str(e)}")
+        return False
+
+# ============================================================================
+# MAIN EXECUTION
+# ============================================================================
+
+def main():
+    """Main execution function"""
+
+    # Validate API key
+    if OPENWEATHER_API_KEY == "YOUR_API_KEY_HERE":
+        print("\n❌ ERROR: Please set your OpenWeatherMap API key!")
+        print("   Get a free key at: https://openweathermap.org/api")
+        print("   Edit the script and replace YOUR_API_KEY_HERE\n")
+        sys.exit(1)
+
+    # Fetch weather data
+    results, your_location_daily = fetch_weather_data()
+
+    if not results:
+        print("\n❌ No data fetched. Exiting.")
+        sys.exit(1)
+
+    # Create DataFrame
+    df = pd.DataFrame(results)
+
+    # Generate HTML
+    html_content = generate_html(df, your_location_daily)
+
+    # Save HTML file
+    with open(OUTPUT_FILENAME, 'w', encoding='utf-8') as f:
+        f.write(html_content)
+
+    print(f"\n✅ HTML report saved: {OUTPUT_FILENAME}")
+    print(f"   File size: {len(html_content)/1024:.1f} KB")
+
+    # Upload to cloud services
+    if UPLOAD_TO_GDRIVE:
+        upload_to_google_drive(OUTPUT_FILENAME)
+
+    if UPLOAD_TO_GITHUB:
+        upload_to_github_repo(OUTPUT_FILENAME)
+
+    print("\n" + "="*70)
+    print("✅ COMPLETED SUCCESSFULLY")
+    print("="*70)
+    print(f"\n📄 Open the file: {OUTPUT_FILENAME}")
+    print("\n💡 TIP: Schedule this script to run automatically!")
+    print("   - Linux/Mac: Use cron")
+    print("   - Windows: Use Task Scheduler")
+    print()
+
+if __name__ == "__main__":
+    main()

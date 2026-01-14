@@ -1,0 +1,17 @@
+# Weather Forecast Automation - Cron Examples
+
+# Run daily at 8:00 AM
+0 8 * * * cd /path/to/script && /usr/bin/python3 weather_forecast_automation.py >> weather_log.txt 2>&1
+
+# Run every 6 hours
+0 */6 * * * cd /path/to/script && /usr/bin/python3 weather_forecast_automation.py >> weather_log.txt 2>&1
+
+# Run weekly on Monday at 9:00 AM
+0 9 * * 1 cd /path/to/script && /usr/bin/python3 weather_forecast_automation.py >> weather_log.txt 2>&1
+
+# Installation:
+# 1. Edit with: crontab -e
+# 2. Add one of the lines above
+# 3. Replace /path/to/script with actual path
+# 4. Save and exit
+# 5. Verify with: crontab -l
