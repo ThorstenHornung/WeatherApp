@@ -1,0 +1,41 @@
+# API Keys and Credentials
+.env
+config.py
+api_keys.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+api_usage.json
+weather_report.html
+WeatherForecast_Report.html
+historical_data_update.json
+*.spec
+
+# Temporary files
+*.log
+*.tmp

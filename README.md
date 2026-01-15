@@ -13,12 +13,18 @@ Or minimum:
 pip install requests pandas openpyxl
 ```
 
-### 2. Configure
-Open `weather_forecast_automation.py` and add your API key (free):
-```python
-OPENWEATHER_API_KEY = "your_key_here"
+### 2. Configure API Key (Securely!)
+Create a `.env` file with your API key:
+```bash
+# Copy the example file
+copy .env.example .env
+
+# Edit .env and add your key:
+OPENWEATHER_API_KEY=your_key_here
 ```
-Get key at: https://openweathermap.org/api
+Get free API key at: https://openweathermap.org/api
+
+**⚠️ Security:** Never commit your `.env` file! It's already in `.gitignore`.
 
 ### 3. Run
 ```bash

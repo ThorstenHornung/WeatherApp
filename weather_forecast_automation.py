@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import argparse
+from pathlib import Path
 
 # Fix Windows console encoding for emojis
 if sys.platform == 'win32':
@@ -21,8 +22,28 @@ if sys.platform == 'win32':
 # CONFIGURATION - Edit these values
 # ============================================================================
 
-# Your OpenWeatherMap API Key (get free at: https://openweathermap.org/api)
-OPENWEATHER_API_KEY = "ba3c45f2c719759f9d4ed60f5d21964a"
+# Load API key from environment or .env file
+def load_api_key():
+    """Load OpenWeatherMap API key from environment or .env file"""
+    # Try environment variable first
+    api_key = os.environ.get('OPENWEATHER_API_KEY')
+    if api_key:
+        return api_key
+    
+    # Try .env file
+    env_file = Path(__file__).parent / '.env'
+    if env_file.exists():
+        with open(env_file, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    key, value = line.split('=', 1)
+                    if key.strip() == 'OPENWEATHER_API_KEY':
+                        return value.strip()
+    
+    return None
+
+OPENWEATHER_API_KEY = load_api_key()
 
 # Output filename
 OUTPUT_FILENAME = "WeatherForecast_Report.html"
@@ -852,10 +873,13 @@ def main():
     args = parser.parse_args()
 
     # Validate API key
-    if OPENWEATHER_API_KEY == "YOUR_API_KEY_HERE":
-        print("\n❌ ERROR: Please set your OpenWeatherMap API key!")
+    if not OPENWEATHER_API_KEY:
+        print("\n❌ ERROR: OpenWeatherMap API key not found!")
         print("   Get a free key at: https://openweathermap.org/api")
-        print("   Edit the script and replace YOUR_API_KEY_HERE\n")
+        print("\n   Set it using one of these methods:")
+        print("   1. Create a .env file with: OPENWEATHER_API_KEY=your_key_here")
+        print("   2. Set environment variable: set OPENWEATHER_API_KEY=your_key_here")
+        print("\n   See .env.example for template\n")
         sys.exit(1)
 
     # Fetch weather data (with force flag)
