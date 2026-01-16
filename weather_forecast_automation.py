@@ -30,16 +30,26 @@ def load_api_key():
     if api_key:
         return api_key
     
-    # Try .env file
-    env_file = Path(__file__).parent / '.env'
-    if env_file.exists():
-        with open(env_file, 'r') as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith('#') and '=' in line:
-                    key, value = line.split('=', 1)
-                    if key.strip() == 'OPENWEATHER_API_KEY':
-                        return value.strip()
+    # Try .env file in multiple locations (for PyInstaller compatibility)
+    possible_locations = [
+        Path(__file__).parent / '.env',  # Same directory as script
+        Path(sys.executable).parent / '.env',  # Same directory as executable
+        Path.cwd() / '.env',  # Current working directory
+    ]
+    
+    for env_file in possible_locations:
+        if env_file.exists():
+            try:
+                with open(env_file, 'r', encoding='utf-8') as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith('#') and '=' in line:
+                            key, value = line.split('=', 1)
+                            if key.strip() == 'OPENWEATHER_API_KEY':
+                                return value.strip()
+            except Exception as e:
+                print(f"Warning: Could not read {env_file}: {e}")
+                continue
     
     return None
 
@@ -879,6 +889,8 @@ def main():
         print("\n   Set it using one of these methods:")
         print("   1. Create a .env file with: OPENWEATHER_API_KEY=your_key_here")
         print("   2. Set environment variable: set OPENWEATHER_API_KEY=your_key_here")
+        print("\n   The .env file should be in the same folder as this executable.")
+        print(f"   Current folder: {Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path.cwd()}")
         print("\n   See .env.example for template\n")
         sys.exit(1)
 
@@ -929,4 +941,16 @@ def main():
     print()
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\n⚠️ Cancelled by user")
+    except Exception as e:
+        print(f"\n\n❌ ERROR: {str(e)}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        # Pause before closing (especially useful for double-click execution)
+        if sys.platform == 'win32' and not sys.stdin.isatty():
+            input("\nPress Enter to close...")
+
